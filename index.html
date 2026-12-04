@@ -5,69 +5,128 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>لوحة مؤشرات حوادث الجمال – جنوب سيناء</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Noto+Kufi+Arabic:wght@600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#edf1f2;--card:#fff;--ink:#14232b;--mute:#5d6e77;--line:#d6dfe3;--sea:#0a6c8a;--sea2:#8cc3d3;--red:#b3261e;--amb:#c77d0a}
+:root{
+  --paper:#f3f4f6;--panel:#fff;--ink:#1f2a33;--mute:#5b6670;--line:#dde1e6;--line2:#eceff2;--bar:#d4631f;
+  --sea:#2b5f8a;--sea-d:#26323c;--sea-l:#b9c2ca;--red:#a3201a;--amb:#2b5f8a;--amb-bg:#e9f0f7;
+  --f:"IBM Plex Sans Arabic",Tahoma,Arial,sans-serif;--fh:"Noto Kufi Arabic","IBM Plex Sans Arabic",Tahoma,Arial,sans-serif;
+  --r:4px}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.6 "IBM Plex Sans Arabic",Tahoma,Arial,sans-serif}
-header{background:var(--ink);color:#fff;padding:22px 20px 18px}
-header h1{margin:0;font-size:24px;font-weight:700}
-header p{margin:4px 0 0;color:#a9bcc5;font-size:13px}
-main{max-width:1200px;margin:0 auto;padding:16px}
-.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:14px}
-.filters label{font-size:12px;color:var(--mute);display:flex;flex-direction:column;gap:2px}
-select,button{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);min-width:130px}
-button{cursor:pointer;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 15px/1.65 var(--f);font-variant-numeric:tabular-nums}
 :focus-visible{outline:2px solid var(--sea);outline-offset:2px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
-.kpi b{display:block;font-size:32px;line-height:1.2;font-weight:700}
-.kpi span{font-size:13px;color:var(--mute)}
+
+/* الترويسة */
+.top{background:var(--sea-d);color:#fff;border-bottom:4px solid #fd8d3c}
+.top-in{max-width:1240px;margin:0 auto;padding:20px 20px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.top svg{flex:none;width:44px;height:44px}
+.top h1{margin:0;font:700 25px/1.35 var(--fh)}
+.top .meta{margin-inline-start:auto;text-align:start;font-size:12.5px;color:#b9c2ca;border-inline-start:1px solid rgba(255,255,255,.22);padding-inline-start:16px}
+.top .meta b{display:block;color:#fff;font:600 17px/1.4 var(--f)}
+
+/* شريط الفلاتر */
+.tools{background:var(--panel);border-bottom:1px solid var(--line);z-index:1100}
+.tools-in{max-width:1240px;margin:0 auto;padding:10px 20px}
+.filters{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end}
+.filters label{font-size:12px;color:var(--mute);display:flex;flex-direction:column;gap:2px;font-weight:600}
+select,button{font:400 14px var(--f);padding:6px 10px;border:1px solid var(--line);border-radius:var(--r);background:#fff;color:var(--ink);min-width:128px;height:34px}
+select:hover,button:hover{border-color:var(--sea)}
+button{cursor:pointer;min-width:0;color:var(--sea);font-weight:600;padding:6px 14px}
+@media(min-width:820px){.tools{position:sticky;top:0}}
+
+main{max-width:1240px;margin:0 auto;padding:18px 20px 8px}
+
+/* المؤشرات */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(176px,1fr));background:var(--panel);border:1px solid var(--line);border-radius:var(--r);margin-bottom:14px}
+.kpi{padding:14px 18px 13px;border-inline-start:1px solid var(--line)}
+.kpi:first-child{border-inline-start:0}
+.kpi b{display:block;font:700 34px/1.2 var(--fh);color:var(--ink)}
+.kpi b span{font:400 12px var(--f);color:var(--mute);margin-inline-start:4px}
+.kpi>span{font-size:13px;color:var(--mute)}
 .kpi.red b{color:var(--red)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;margin-bottom:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px}
-.card h2{margin:0 0 10px;font-size:16px}
-.bar{display:grid;grid-template-columns:130px 1fr 92px;gap:8px;align-items:center;padding:3px 0;cursor:pointer;font-size:13px}
-.bar:hover .t i{background:var(--ink)}
-.bar .t{background:#e6edf0;height:14px;border-radius:3px;overflow:hidden}
-.bar .t i{display:block;height:100%;background:var(--sea)}
-.bar small{color:var(--mute);text-align:start}
+@media(max-width:620px){.kpi{border-inline-start:0;border-top:1px solid var(--line)}.kpi:first-child{border-top:0}.kpis{grid-template-columns:1fr 1fr}.kpi:nth-child(even){border-inline-start:1px solid var(--line)}.kpi:nth-child(2){border-top:0}.kpi:last-child:nth-child(odd){grid-column:1/-1}}
+
+.warn{background:var(--amb-bg);border-inline-start:3px solid var(--amb);padding:8px 14px;font-size:13px;margin-bottom:14px;border-radius:0 var(--r) var(--r) 0;color:#1f3a52}
+
+/* اللوحات */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);margin-bottom:14px}
+.panel-h{padding:14px 18px 0}
+h2{margin:0;font:700 17px/1.4 var(--fh)}
+.panel-b{padding:12px 18px 16px}
+#map{height:clamp(420px,64vh,620px);border-radius:var(--r);background:#dfe7ea;border:1px solid var(--line)}
+.note{font-size:12.5px;color:var(--mute);margin:8px 0 0;line-height:1.7}
+.hint{margin:22px 0 8px;font-size:13px;color:var(--mute)}
+.hint b{font:700 17px var(--fh);color:var(--ink);margin-inline-end:10px}
+
+/* الرسوم: لوحة واحدة مقسّمة بخطوط رفيعة */
+.sheet{display:grid;grid-template-columns:repeat(auto-fit,minmax(350px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-bottom:14px}
+.sheet>div{background:var(--panel);padding:16px 18px 14px}
+.sheet h2{font-size:14.5px;margin-bottom:10px;padding-bottom:8px;border-bottom:2px solid var(--sea-d)}
+.bar{display:grid;grid-template-columns:136px 1fr 100px;gap:10px;align-items:center;padding:4px 6px;margin:0 -6px;border-radius:3px;cursor:pointer;font-size:13px}
+.bar:hover{background:#f1f3f6}
+.bar .t{background:var(--line2);height:9px;border-radius:2px;overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--bar);border-radius:2px}
+.bar small{color:var(--mute);text-align:start;font-size:12px;white-space:nowrap}
+.bar.on{background:var(--amb-bg);font-weight:600}
 .bar.on .t i{background:var(--amb)}
-#map{height:380px;border-radius:6px;background:#dfe7ea}
-.note{font-size:12px;color:var(--mute);margin:8px 0 0}
-.warn{background:#fff6e0;border:1px solid #ecd49a;border-radius:6px;padding:8px 12px;font-size:13px;margin-bottom:14px}
-.tw{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:13px}
-th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:start;white-space:nowrap}
-td.w{white-space:normal;min-width:220px}
-th{color:var(--mute);font-weight:600;background:#f6f9fa}
-.pill{padding:1px 8px;border-radius:10px;background:#e6edf0;font-size:12px}
-.pill.r{background:#f7dcd9;color:var(--red)}
+.sheet .note{margin-top:10px}
+@media(max-width:560px){.sheet{grid-template-columns:1fr}.bar{grid-template-columns:92px 1fr 84px}}
+
+/* الجدول */
+.tw{overflow:auto;max-height:560px;border:1px solid var(--line);border-radius:var(--r)}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line2);text-align:start;white-space:nowrap;vertical-align:top}
+th{position:sticky;top:0;background:#e9ecf0;color:var(--ink);font-weight:700;font-size:12.5px;z-index:2;border-bottom:1px solid var(--line)}
+tr:hover td{background:#f6f7f9}
+td.w{white-space:normal;min-width:240px}
+td.w small{color:var(--mute)}
+td.dead{color:var(--red);font-weight:700}
+.pill{padding:1px 10px;border-radius:999px;background:#e6e9ed;color:var(--sea-d);font-size:12px;font-weight:600}
+.pill.r{background:#fde7c8;color:#8a3b00}
+details summary{cursor:pointer;color:var(--sea);font-weight:600}
+details[open]{white-space:normal;min-width:260px}
 a{color:var(--sea)}
-footer{max-width:1200px;margin:0 auto;padding:0 16px 24px;font-size:12px;color:var(--mute)}
-@media(max-width:560px){.bar{grid-template-columns:96px 1fr 70px}}
+footer{max-width:1240px;margin:0 auto;padding:6px 20px 28px;font-size:12px;color:var(--mute)}
+
+/* الخريطة */
+.leaflet-container{font-family:var(--f)}
+.leaflet-popup-content{font:13px/1.6 var(--f);direction:rtl;text-align:right;margin:12px 14px}
+.leaflet-control-layers{direction:rtl;text-align:right;font-size:13px}
+.cnt{background:none;border:none;box-shadow:none;color:#fff;font:700 13px/1 var(--f);padding:0;pointer-events:none}
+.cnt.dk{color:var(--ink)}
+.cnt:before{display:none}
+.legend{background:#fff;padding:8px 12px;border-radius:var(--r);box-shadow:0 1px 5px rgba(0,0,0,.3);font-size:12px;line-height:1.6;direction:rtl}
+.legend b{display:block;margin-bottom:3px;font-weight:700}
+.legend div{display:flex;align-items:center;gap:7px}
+.legend i{display:inline-block;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #9aa9b1;flex:none}
+.pop{max-height:190px;overflow:auto;direction:rtl}
+.pop hr{border:0;border-top:1px solid var(--line);margin:7px 0}
+
+@media print{.tools{display:none}.top{border-bottom:2px solid #000}#map{height:380px}.tw{max-height:none;overflow:visible}.panel,.sheet,.kpis{break-inside:avoid}}
 </style>
 </head>
 <body>
-<header>
-<h1>لوحة مؤشرات حوادث الجمال على الطرق</h1>
-<p>الهيئة المصرية للإسعاف – فرع جنوب سيناء · اضغط على أي عمود لتصفية اللوحة بقيمته</p>
-</header>
+<header class="top"><div class="top-in">
+<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="#fed976" stroke-width="2"/><circle cx="20" cy="20" r="11" fill="#e0301e" stroke="#fff" stroke-width="2"/><circle cx="20" cy="20" r="4" fill="#fff"/></svg>
+<div><h1>لوحة مؤشرات حوادث الجمال على الطرق</h1></div>
+<div class="meta">آخر حادث مسجل<b id="last">–</b></div>
+</div></header>
+<div class="tools"><div class="tools-in"><div class="filters" id="filters"></div></div></div>
 <main>
-<div class="filters" id="filters"></div>
 <div class="kpis" id="kpis"></div>
 <div class="warn">الأرقام تخص البلاغات المسجلة في الملف فقط (<span id="tot"></span> حادث) مجمّعة من ملفين، وليست حصرًا شاملًا للحوادث. الإحداثيات تقديرية من وصف المكان وليست قراءات GPS.</div>
-<div class="grid">
-<div class="card"><h2>الحوادث حسب السنة</h2><div id="c-y"></div></div>
-<div class="card"><h2>الحوادث حسب المنطقة</h2><div id="c-a"></div></div>
-<div class="card"><h2>الحوادث حسب نوع المركبة</h2><div id="c-v"></div></div>
-<div class="card"><h2>مستشفى الإخلاء</h2><div id="c-h"></div></div>
-<div class="card"><h2>الحوادث حسب نوع الطريق</h2><div id="c-r"></div><p class="note">«غير محدد» = حوادث ليس لها تصنيف طريق في الملفات.</p></div>
-<div class="card"><h2>جنسية المصابين</h2><div id="c-n"></div><p class="note">متوفرة للحوادث الموجودة في الملف التفصيلي فقط.</p></div>
+<section class="panel"><div class="panel-h"><h2>خريطة الحوادث</h2></div><div class="panel-b"><div id="map"></div>
+<p class="note">حجم ولون الدائرة = عدد الحوادث في المنطقة (الرقم داخل الدائرة) · الحوادث القريبة من بعض تتجمّع في دائرة واحدة وتنفصل عند التكبير · الحلقة السوداء حول الدائرة = فيها وفاة · اضغط على الدائرة لعرض تفاصيل حوادثها · الخلفية: خرائط Esri (تقدر تبدّل بينها من الأيقونة أعلى الخريطة). إحداثيات الملف التفصيلي لم تُراجع، وبعضها يختلف عن الوصف بعشرات الكيلومترات.</p></div></section>
+<p class="hint"><b>التحليل</b>اضغط على أي صف لتصفية اللوحة بقيمته</p>
+<div class="sheet">
+<div><h2>الحوادث حسب السنة</h2><div id="c-y"></div></div>
+<div><h2>الحوادث حسب المنطقة</h2><div id="c-a"></div></div>
+<div><h2>الحوادث حسب نوع المركبة</h2><div id="c-v"></div></div>
+<div><h2>مستشفى الإخلاء</h2><div id="c-h"></div></div>
+<div><h2>الحوادث حسب نوع الطريق</h2><div id="c-r"></div><p class="note">«غير محدد» = حوادث ليس لها تصنيف طريق في الملفات.</p></div>
+<div><h2>جنسية المصابين</h2><div id="c-n"></div><p class="note">متوفرة للحوادث الموجودة في الملف التفصيلي فقط.</p></div>
 </div>
-<div class="card" style="margin-bottom:14px"><h2>خريطة الحوادث</h2><div id="map"></div>
-<p class="note">حجم الدائرة = عدد المصابين · الأحمر = حادث فيه وفاة · الدائرة الممتلئة = موقع بثقة متوسطة، والفاتحة = ثقة منخفضة. إحداثيات الملف التفصيلي لم تُراجع، وبعضها يختلف عن الوصف بعشرات الكيلومترات.</p></div>
-<div class="card"><h2>سجل الحوادث</h2><div class="tw"><table id="tbl"></table></div></div>
+<section class="panel"><div class="panel-h"><h2>سجل الحوادث</h2></div><div class="panel-b"><div class="tw"><table id="tbl"></table></div></div></section>
 </main>
 <footer>لا تحتوي هذه الصفحة على أسماء المصابين. المصدر: incidents.csv</footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -81,6 +140,7 @@ const yv=d=>d.y==null?'غير مؤرخ':String(d.y);
 const val=(d,k)=>k==='y'?yv(d):d[k];
 const uniq=k=>[...new Set(DATA.map(d=>val(d,k)))].sort((a,b)=>String(b).localeCompare(String(a),'ar'));
 $('tot').textContent=DATA.length;
+$('last').textContent=DATA.map(d=>d.d).filter(Boolean).sort().pop()||'–';
 $('filters').innerHTML=Object.keys(NAMES).map(k=>`<label>${NAMES[k]}<select id="f-${k}"><option value="">الكل</option>${uniq(k).map(v=>`<option>${esc(v)}</option>`).join('')}</select></label>`).join('')+'<button id="reset">إعادة ضبط</button>';
 Object.keys(NAMES).forEach(k=>$('f-'+k).onchange=e=>{F[k]=e.target.value;render()});
 $('reset').onclick=()=>{Object.keys(F).forEach(k=>{F[k]='';$('f-'+k).value=''});render()};
@@ -97,16 +157,47 @@ function bars(id,k,rows,order){
 }
 document.addEventListener('click',e=>{const b=e.target.closest('.bar');if(b)setF(b.dataset.k,b.dataset.v)});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'){const b=e.target.closest('.bar');if(b)setF(b.dataset.k,b.dataset.v)}});
-let map,layer;
-if(window.L){map=L.map('map').setView([28.6,33.6],8);
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenStreetMap'}).addTo(map);layer=L.layerGroup().addTo(map)}
-else $('map').innerHTML='<p class="note" style="padding:16px">تعذّر تحميل الخريطة. تأكد من الاتصال بالإنترنت.</p>';
+let map,layer,cur=[];
+const CELL=44; /* حجم خلية التجميع بالبكسل */
+const BINS=[[1,'#fed976','حادث واحد',14],[2,'#fd8d3c','حادثان',20],[3,'#e0301e','3 – 4 حوادث',26],[5,'#800026','5 حوادث أو أكثر',34]];
+const binOf=n=>BINS.reduce((b,x)=>n>=x[0]?x:b,BINS[0]);
+if(window.L){
+  map=L.map('map').setView([28.6,33.6],8);
+  const A='Tiles © Esri — Source: Esri, DeLorme, HERE, USGS, NGA, Garmin, OpenStreetMap contributors';
+  const base='https://server.arcgisonline.com/ArcGIS/rest/services/';
+  const T=(n,o={})=>L.tileLayer(base+n+'/MapServer/tile/{z}/{y}/{x}',Object.assign({maxZoom:17,attribution:A},o));
+  const street=T('World_Street_Map'),topo=T('World_Topo_Map');
+  const sat=L.layerGroup([T('World_Imagery'),T('Reference/World_Boundaries_and_Places',{attribution:''})]);
+  street.addTo(map);
+  L.control.layers({'Esri – شوارع':street,'Esri – طبوغرافية':topo,'Esri – قمر صناعي':sat},null,{collapsed:true}).addTo(map);
+  layer=L.layerGroup().addTo(map);
+  const lg=L.control({position:'bottomleft'});
+  lg.onAdd=()=>{const d=L.DomUtil.create('div','legend');
+    d.innerHTML='<b>عدد الحوادث في الموقع</b>'+BINS.map(([n,c,t,r])=>`<div><i style="width:${Math.min(r,22)}px;height:${Math.min(r,22)}px;background:${c}"></i>${t}</div>`).join('')+'<div><i style="width:14px;height:14px;background:#fff;border-color:#111"></i>حلقة سوداء = فيه وفاة</div>';return d};
+  lg.addTo(map);
+  map.on('zoomend',()=>draw(cur));
+}else $('map').innerHTML='<p class="note" style="padding:16px">تعذّر تحميل الخريطة. تأكد من الاتصال بالإنترنت.</p>';
+function clusters(rows){
+  const z=map.getZoom(),g={};
+  rows.forEach(d=>{const p=map.project([d.la,d.lo],z),k=Math.floor(p.x/CELL)+','+Math.floor(p.y/CELL);(g[k]??=[]).push(d)});
+  return Object.values(g).map(a=>({a,n:a.length,la:a.reduce((s,d)=>s+d.la,0)/a.length,lo:a.reduce((s,d)=>s+d.lo,0)/a.length,
+    i:a.reduce((s,d)=>s+d.i,0),x:a.reduce((s,d)=>s+d.x,0)}));
+}
+function draw(rows){
+  if(!map)return;cur=rows;layer.clearLayers();
+  clusters(rows).forEach(c=>{
+    const [,col,,r]=binOf(c.n),dead=c.x>0;
+    const html=c.a.sort((p,q)=>(q.d||'').localeCompare(p.d||'')).map(d=>`<b>${esc(d.ds)}</b><br>${esc(d.l)}<br>${d.d||'غير مؤرخ'} · ${d.i} مصاب · ${d.x} وفاة`).join('<hr>');
+    if(dead){L.circleMarker([c.la,c.lo],{radius:r+5,color:'#fff',weight:5,fill:false,interactive:false}).addTo(layer);L.circleMarker([c.la,c.lo],{radius:r+5,color:'#111',weight:2.5,fill:false,interactive:false}).addTo(layer)}
+    L.circleMarker([c.la,c.lo],{radius:r,color:'#fff',weight:2,fillColor:col,fillOpacity:.9})
+     .bindTooltip(String(c.n),{permanent:true,direction:'center',className:'cnt'+(c.n<=2?' dk':'')})
+     .bindPopup(`<div class="pop"><b>${c.n} ${c.n===1?'حادث':'حوادث'} · ${c.i} مصاب · ${c.x} وفاة</b><hr>${html}</div>`).addTo(layer)});
+}
 function drawMap(rows){
-  if(!map)return;layer.clearLayers();const pts=[];
-  rows.forEach(d=>{const c=d.x>0?'#b3261e':'#0a6c8a';
-    L.circleMarker([d.la,d.lo],{radius:6+Math.sqrt(d.i)*2.5,color:c,weight:2,fillColor:c,fillOpacity:d.c==='متوسطة'?.7:.25})
-    .bindPopup(`<b>${esc(d.ds)}</b><br>${esc(d.l)}<br>${d.d||'غير مؤرخ'} · ${d.i} مصاب · ${d.x} وفاة<br>${esc(d.s)}`).addTo(layer);pts.push([d.la,d.lo])});
-  if(pts.length)map.fitBounds(pts,{padding:[30,30],maxZoom:11});
+  if(!map)return;cur=rows;
+  const pts=rows.map(d=>[d.la,d.lo]);
+  if(pts.length)map.fitBounds(pts,{padding:[30,30],maxZoom:11,animate:false});
+  draw(rows);
 }
 function render(){
   const r=DATA.filter(d=>Object.keys(F).every(k=>!F[k]||val(d,k)===F[k]));
@@ -119,7 +210,7 @@ function render(){
   bars('c-y','y',r,'key');bars('c-a','a',r);bars('c-v','v',r);bars('c-h','h',r);bars('c-r','rd',r);nat(r);
   const s=[...r].sort((a,b)=>(b.d||'').localeCompare(a.d||''));
   $('tbl').innerHTML='<tr><th>التاريخ</th><th>المنطقة</th><th>الوصف</th><th>المركبة</th><th>المصابون</th><th>الوفيات</th><th>الموقف</th><th>المستشفى</th><th>الخريطة</th><th>تفاصيل</th></tr>'+
-   s.map(d=>`<tr><td>${d.d||'غير مؤرخ'}</td><td>${esc(d.a)}</td><td class="w">${esc(d.ds)}<br><small>${esc(d.l)}</small></td><td>${esc(d.v)}</td><td>${d.i}</td><td>${d.x}</td><td><span class="pill${d.s==='رفض النقل'?' r':''}">${esc(d.s)}</span></td><td>${esc(d.h)}</td><td><a href="https://www.google.com/maps?q=${d.la},${d.lo}" target="_blank" rel="noopener">فتح</a></td><td><details><summary>عرض</summary>المصدر: ${d.src}<br>رقم البلاغ: ${d.n??'–'}<br>سيارات الإسعاف: ${d.am??'–'} ${esc(d.ac||'')}<br>الإجراءات: ${esc(d.ap||'–')}<br>ملاحظات: ${esc(d.nt||'–')}</details></td></tr>`).join('');
+   s.map(d=>`<tr><td>${d.d||'غير مؤرخ'}</td><td>${esc(d.a)}</td><td class="w">${esc(d.ds)}<br><small>${esc(d.l)}</small></td><td>${esc(d.v)}</td><td>${d.i}</td><td${d.x>0?' class="dead"':''}>${d.x}</td><td><span class="pill${d.s==='رفض النقل'?' r':''}">${esc(d.s)}</span></td><td>${esc(d.h)}</td><td><a href="https://www.google.com/maps?q=${d.la},${d.lo}" target="_blank" rel="noopener">فتح</a></td><td><details><summary>عرض</summary>المصدر: ${d.src}<br>رقم البلاغ: ${d.n??'–'}<br>سيارات الإسعاف: ${d.am??'–'} ${esc(d.ac||'')}<br>الإجراءات: ${esc(d.ap||'–')}<br>ملاحظات: ${esc(d.nt||'–')}</details></td></tr>`).join('');
   drawMap(r);
 }
 render();
